@@ -163,11 +163,12 @@ async def test_read_only_mode_hides_every_write_tool(adapter):
         assert names == set(READ_TOOLS)
         info = (await session.call_tool("server_info", {})).structured_content
         assert info["read_only"] is True and "create_job" not in info["tools"]
+        refused = None
         try:
             refused = await session.call_tool("create_job", {"customer_id": "CL-1001", "title": "Sneaky"})
-            assert refused.is_error is True
         except Exception:
             pass  # a protocol error for an unknown tool is an equally valid refusal
+        assert refused is None or refused.is_error is True
         assert (await session.call_tool("list_jobs", {})).structured_content["total"] == 8
 
 

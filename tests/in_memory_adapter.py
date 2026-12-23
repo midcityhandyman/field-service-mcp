@@ -94,7 +94,8 @@ class InMemoryAdapter(FieldServiceAdapter):
         return visit
 
     async def list_quotes(self, *, customer_id=None, status=None, limit=25, offset=0):
-        rows = [q for q in self.quotes.values() if customer_id is None or q.customer_id == customer_id]
+        rows = [q for q in self.quotes.values()
+                if (customer_id is None or q.customer_id == customer_id) and (status is None or q.status == status)]
         return _page(rows, limit, offset)
 
     async def get_quote(self, quote_id: str) -> Quote:

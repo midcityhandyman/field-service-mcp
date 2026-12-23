@@ -175,6 +175,8 @@ def create_app(store: MockStore | None = None, api_key: str = MOCK_API_KEY) -> F
                           window_from: datetime | None = Query(default=None, alias="from"),
                           window_to: datetime | None = Query(default=None, alias="to"),
                           page: int = page_q, page_size: int = size_q) -> dict[str, Any]:
+        if any(bound is not None and bound.tzinfo is not None for bound in (window_from, window_to)):
+            raise ApiError(422, "invalid_window", "from and to must be naive local times with no UTC offset.")
         rows = []
         for row in store.appointments:
             if work_order_id is not None and row["workOrderId"] != work_order_id:
