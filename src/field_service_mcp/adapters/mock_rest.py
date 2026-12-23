@@ -307,6 +307,12 @@ class MockRestAdapter(FieldServiceAdapter):
             log.warning("vendor %s %s returned %s (attempt %s of %s)", method, path, response.status_code,
                         attempt + 1, attempts)
         assert last_error is not None
+        # No answer, or a 5xx, leaves it unknown whether the vendor applied a write.
+        status = last_error.status_code
+        if method != "GET" and isinstance(last_error, UpstreamError) and (status is None or status >= 500):
+            last_error.retryable = False
+            last_error.hint = ("The write may already have been applied. "
+                               "Look the record up with the matching list tool before trying again.")
         raise last_error
 
     async def _get_one(self, path: str, label: str, record_id: str) -> Any:
